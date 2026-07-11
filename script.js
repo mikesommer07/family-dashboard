@@ -126,8 +126,16 @@ async function loadWeather() {
         // 5-day forecast
         let forecastHTML = "";
 
-        for (let i = 0; i < 5; i++) {
-            const date = new Date(daily.time[i]);
+        const todayString = new Date().toISOString().split("T")[0];
+
+let startIndex = daily.time.indexOf(todayString);
+
+if (startIndex === -1) {
+    startIndex = 0;
+}
+
+for (let i = startIndex; i < startIndex + 5; i++) {
+    const date = new Date(daily.time[i]);
             const dayName = date.toLocaleDateString([], { weekday: "short" });
 
             forecastHTML += `
