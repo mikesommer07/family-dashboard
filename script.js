@@ -167,50 +167,16 @@ function getWeatherIcon(code) {
 loadWeather();
 
 async function loadEvents() {
+
     const eventsList = document.getElementById("events-list");
 
-    if (typeof ICAL === "undefined") {
-        console.error("ICAL library not loaded");
-        eventsList.innerHTML = "Calendar library failed to load";
-        return;
-    }
-
     try {
-        const url = "https://api.allorigins.win/raw?url=" +
-encodeURIComponent("https://calendar.google.com/calendar/ical/mikesommer07%40gmail.com/private-0451312e01dd8ff0d4d716ab90aca9fd/basic.ics");
 
-const response = await fetch(url);
-        const data = await response.text();
-        console.log(data.substring(0, 200));
+        const response = await fetch(
+    "https://family-dashboard-api.mikesommer07.workers.dev/"
+);
 
-        const jcalData = ICAL.parse(data);
-        const comp = new ICAL.Component(jcalData);
-        const vevents = comp.getAllSubcomponents("vevent");
-
-        const now = new Date();
-const future = new Date();
-future.setDate(now.getDate() + 7);
-
-let events = []; // ✅ THIS IS REQUIRED
-
-vevents.forEach(event => {
-    const e = new ICAL.Event(event);
-
-    const start = e.startDate.toJSDate();
-    const end = e.endDate ? e.endDate.toJSDate() : start;
-
-    const isInRange =
-        (start <= future && end >= now);
-
-    if (isInRange) {
-        events.push({
-            title: e.summary,
-            date: start
-        });
-    }
-});
-
-        events.sort((a, b) => a.date - b.date);
+        const events = await response.json();
 
         if (events.length === 0) {
             eventsList.innerHTML = "No upcoming events";
@@ -218,18 +184,37 @@ vevents.forEach(event => {
         }
 
         eventsList.innerHTML = events.slice(0, 8).map(e => {
+
+            const date = new Date(e.date);
+
             return `
                 <div>
-                    <strong>${e.date.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' })}</strong>
+                    <strong>
+                    ${date.toLocaleDateString([], {
+                        weekday: "short",
+                        month: "short",
+                        day: "numeric"
+                    })}
+                    </strong>
+
+                    ${date.toLocaleTimeString([], {
+                        hour: "numeric",
+                        minute: "2-digit"
+                    })}
+
                     - ${e.title}
                 </div>
             `;
+
         }).join("");
 
     } catch (err) {
+
         console.error("Calendar error:", err);
         eventsList.innerHTML = "Failed to load events";
+
     }
+
 }
 
 loadEvents();
